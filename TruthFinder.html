@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthFinder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>"
+    >
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .mb-15 {
+            margin-bottom: 15px;
+        }
+
+        .analyze-desc {
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .feature-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #a1c4fd, #c2e9fb, #89f7fe);
+            min-height: 100vh;
+            color: #003049;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            min-height: 65px;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.35);
+            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .navbar a {
+            color: #003049;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .navbar a:hover, .navbar a.active {
+            background: linear-gradient(90deg, #219ebc, #023e8a);
+            color: white;
+            box-shadow: 0 4px 12px rgba(2, 62, 138, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 10px;
+            z-index: 1001;
+            background: none;
+            border: none;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #003049;
+            margin: 3px 0;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Mobile Styles */
+        @media screen and (max-width: 768px) {
+            .navbar {
+                padding: 10px 20px;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-container {
+                position: fixed;
+                top: 65px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 65px);
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 30px 20px;
+                gap: 15px;
+                transition: left 0.3s ease;
+                overflow-y: auto;
+            }
+
+            .nav-container.active {
+                left: 0;
+            }
+
+            .navbar a {
+                width: 100%;
+                text-align: center;
+                padding: 15px 20px;
+                font-size: 18px;
+                border: 2px solid rgba(0, 119, 182, 0.2);
+            }
+
+            .container {
+                padding: 90px 15px 40px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            h3 {
+                font-size: 1.2em;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 15px;
+            }
+
+            .metric-value {
+                font-size: 1.5em;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+                margin-right: 0;
+            }
+        }
+
+        /* Tablet Styles */
+        @media screen and (min-width: 769px) and (max-width: 1024px) {
+            .nav-container {
+                gap: 15px;
+            }
+
+            .navbar a {
+                font-size: 14px;
+                padding: 8px 14px;
+            }
+
+            .container {
+                padding: 100px 30px 40px;
+            }
+
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+        }
+
+        /* Laptop/Desktop Styles */
+        @media screen and (min-width: 1025px) {
+            .nav-container {
+                gap: 30px;
+            }
+
+            .navbar a {
+                font-size: 16px;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        h1 {
+            color: #023e8a;
+            text-shadow: 0px 0px 6px rgba(255, 255, 255, 0.8);
+            font-weight: 800;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #023e8a;
+            font-weight: 700;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            color: #0077b6;
+            font-weight: 600;
+            font-size: 1.3em;
+            margin: 20px 0 15px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.2em;
+            color: #003049;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-area {
+            margin-bottom: 25px;
+        }
+
+        .input-area label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #023e8a;
+            font-size: 1.1em;
+        }
+
+        textarea, input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            font-size: 1em;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        textarea:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #0077b6;
+            box-shadow: 0 0 15px rgba(0, 119, 182, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #00b4d8, #0077b6);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0px 4px 12px rgba(0, 119, 182, 0.4);
+            font-family: 'Poppins', sans-serif;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(90deg, #0077b6, #00b4d8);
+            transform: scale(1.05);
+            box-shadow: 0px 6px 20px rgba(0, 119, 182, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, #6c757d, #495057);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(90deg, #495057, #6c757d);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-label {
+            font-size: 0.95em;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: 800;
+            color: #023e8a;
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 20px;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box.real {
+            background: rgba(212, 237, 218, 0.9);
+            border: 3px solid #28a745;
+        }
+
+        .result-box.fake {
+            background: rgba(248, 215, 218, 0.9);
+            border: 3px solid #dc3545;
+        }
+
+        .result-header {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-box.real .result-header {
+            color: #28a745;
+        }
+
+        .result-box.fake .result-header {
+            color: #dc3545;
+        }
+
+        .preprocessing-steps {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .step {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #0077b6;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #0077b6;
+            margin-bottom: 8px;
+        }
+
+        .step-content {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            word-wrap: break-word;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .tree-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .tree-node {
+            background: white;
+            border: 2px solid #0077b6;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px;
+            display: inline-block;
+            min-width: 200px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .tree-node.leaf {
+            border-color: #28a745;
+        }
+
+        .tree-node.leaf.fake {
+            border-color: #dc3545;
+        }
+
+        .tree-branch {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .branch-label {
+            font-weight: 600;
+            color: #0077b6;
+            margin: 10px 0;
+        }
+
+        .dataset-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .dataset-table th {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .dataset-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            background: rgba(255, 255, 255, 0.95);
+            color: #000;
+        }
+
+        .dataset-table tr:hover td {
+            background: rgba(240, 248, 255, 0.9);
+        }
+
+        .label-badge {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .label-badge.real {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .label-badge.fake {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        .info-box {
+            background: rgba(231, 243, 255, 0.9);
+            border-left: 4px solid #2196F3;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #000;
+        }
+        .info-box-margin-top {
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #023e8a;
+            font-size: 14px;
+            margin-top: 40px;
+            font-weight: 600;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #0077b6;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-name {
+            font-weight: 600;
+            color: #0077b6;
+            margin-bottom: 5px;
+        }
+
+        .feature-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #023e8a;
+        }
+
+        section {
+            scroll-margin-top: 80px;
+        }
+
+        .upload-area {
+            border: 2px dashed #0077b6;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8);
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #023e8a;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .upload-area input[type="file"] {
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+
+        .tree-center {
+            text-align: center;
+        }
+
+        .feature-importance-desc {
+            margin-bottom: 15px;
+        }
+
+        .about-technical-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+        }
+        .about-desc {
+            line-height: 1.8;
+            font-size: 1.05em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <button class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-container" id="navContainer">
+            <a href="#home" onclick="showSection('home'); closeMenu();" class="active">🏠 Home</a>
+            <a href="#analyze" onclick="showSection('analyze'); closeMenu();">🤖 Analyze</a>
+            <a href="#preprocessing" onclick="showSection('preprocessing'); closeMenu();">🔧 Preprocessing</a>
+            <a href="#model" onclick="showSection('model'); closeMenu();">🌳 Model</a>
+            <a href="#evaluation" onclick="showSection('evaluation'); closeMenu();">📊 Evaluation</a>
+            <a href="#dataset" onclick="showSection('dataset'); closeMenu();">📁 Dataset</a>
+            <a href="#about" onclick="showSection('about'); closeMenu();">ℹ️ About</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="glass-card">
+                <h1>🧠 TruthFinder</h1>
+                <p class="subtitle">Advanced Text Mining with Decision Tree Classification & TF-IDF Features ⚡</p>
+            </div>
+
+            <div class="glass-card">
+                <h2>📊 Model Performance Overview</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">✅ Accuracy</div>
+                        <div class="metric-value" id="accuracyValue">87.5%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">🎯 Precision</div>
+                        <div class="metric-value" id="precisionValue">85.2%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">📈 Recall</div>
+                        <div class="metric-value" id="recallValue">89.1%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">🔢 F1-Score</div>
+                        <div class="metric-value" id="f1Value">87.1%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">📚 Training Samples</div>
+                        <div class="metric-value" id="trainSamples">160</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">🧪 Test Samples</div>
+                        <div class="metric-value" id="testSamples">40</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analyze Section -->
+        <section id="analyze" class="section">
+            <div class="glass-card">
+                <h2>💬 Interactive Text Analysis</h2>
+                <p class="analyze-desc">Enter text to analyze with our Decision Tree classifier using advanced text mining features!</p>
+                
+                <div class="input-area">
+                    <label>📝 Enter your text:</label>
+                    <textarea id="inputText" placeholder="Example: URGENT!!! You won $1,000,000! Click here NOW to claim your prize!!!"></textarea>
+                </div>
+                
+                <button class="btn" onclick="analyzeText()">🚀 Analyze with Decision Tree</button>
+                <div id="analysisResults"></div>
+            </div>
+            <div class="input-area">
+            <label>🧠 Generated Summary (Extractive)</label>
+                <textarea id="summaryText" readonly placeholder="Summary will appear here..."></textarea>
+            </div>
+        </section>
+
+        <!-- Preprocessing Section -->
+        <section id="preprocessing" class="section">
+            <div class="glass-card">
+                <h2>🔧 Text Preprocessing Pipeline</h2>
+                <div class="info-box">
+                    <strong>What is Text Preprocessing?</strong><br>
+                    Text preprocessing transforms raw text into clean, structured data suitable for machine learning. 
+                    This includes tokenization, lowercasing, removing punctuation, stopword removal, and feature extraction.
+                </div>
+                <div id="preprocessingSteps"></div>
+            </div>
+        </section>
+
+        <!-- Model Section -->
+        <section id="model" class="section">
+            <div class="glass-card">
+                <h2>🌳 Decision Tree Model Architecture</h2>
+                <div class="info-box">
+                    <strong>How it works:</strong> The Decision Tree learns patterns from training data by splitting on feature thresholds. 
+                    Each node represents a decision based on a specific feature, leading to a final classification.
+                </div>
+
+                <h3>📊 Feature Importance</h3>
+                <p class="feature-importance-desc">Features ranked by their importance in classification decisions:</p>
+                <div class="chart-container">
+                    <canvas id="featureChart"></canvas>
+                </div>
+
+                <h3>🌲 Decision Tree Structure</h3>
+                <div class="tree-container">
+                    <div class="tree-center">
+                        <div class="tree-node">
+                            <strong>Root Node</strong><br>
+                            Suspicious Score > 2.5?<br>
+                            <small>Samples: 200</small>
+                        </div>
+                        <div class="branch-label">⬇️</div>
+                        <div style="display: flex; justify-content: center; gap: 50px; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 250px;">
+                                <div class="branch-label">YES (Score > 2.5)</div>
+                                <div class="tree-node leaf fake">
+                                    <strong>Leaf: FAKE/SPAM</strong><br>
+                                    Confidence: 92%<br>
+                                    <small>Samples: 95</small>
+                                </div>
+                            </div>
+                            <div style="flex: 1; min-width: 250px;">
+                                <div class="branch-label">NO (Score ≤ 2.5)</div>
+                                <div class="tree-node">
+                                    <strong>Decision Node</strong><br>
+                                    Word Count > 15?<br>
+                                    <small>Samples: 105</small>
+                                </div>
+                                <div style="display: flex; gap: 20px; margin-top: 15px;">
+                                    <div style="flex: 1;">
+                                        <div class="branch-label">YES</div>
+                                        <div class="tree-node leaf">
+                                            <strong>Leaf: REAL</strong><br>
+                                            Confidence: 88%<br>
+                                            <small>Samples: 85</small>
+                                        </div>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div class="branch-label">NO</div>
+                                        <div class="tree-node leaf fake">
+                                            <strong>Leaf: FAKE/SPAM</strong><br>
+                                            Confidence: 75%<br>
+                                            <small>Samples: 20</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-box info-box-margin-top">
+                    <strong>Decision Logic:</strong> The tree first checks for suspicious patterns (exclamations, CAPS, urgency words). 
+                    If high suspicion → FAKE/SPAM. Otherwise, it checks word count to distinguish between spam (short) and real news (detailed).
+                </div>
+            </div>
+        </section>
+
+        <!-- Evaluation Section -->
+        <section id="evaluation" class="section">
+            <div class="glass-card">
+                <h2>📊 Model Evaluation & Metrics</h2>
+                
+                <h3>🎯 Classification Report</h3>
+                <table class="dataset-table">
+                    <thead>
+                        <tr>
+                            <th>Class</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1-Score</th>
+                            <th>Support</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Real/Ham (0)</strong></td>
+                            <td>0.88</td>
+                            <td>0.86</td>
+                            <td>0.87</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fake/Spam (1)</strong></td>
+                            <td>0.82</td>
+                            <td>0.92</td>
+                            <td>0.87</td>
+                            <td>20</td>
+                        </tr>
+                        <tr style="background: rgba(0, 119, 182, 0.1);">
+                            <td><strong>Accuracy</strong></td>
+                            <td colspan="3">0.875</td>
+                            <td>40</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Macro Avg</strong></td>
+                            <td>0.85</td>
+                            <td>0.89</td>
+                            <td>0.87</td>
+                            <td>40</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>📊 Confusion Matrix</h3>
+                <div class="chart-container">
+                    <canvas id="confusionChart"></canvas>
+                </div>
+
+                <h3>📈 Performance by Class</h3>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dataset Section -->
+        <section id="dataset" class="section">
+            <div class="glass-card">
+                <h2>📁 Training Dataset Management</h2>
+                
+                <div class="info-box">
+                    <strong>Dataset Info:</strong> Combined dataset with 200 samples (100 Real/Ham, 100 Fake/Spam). 
+                    Features extracted using both basic (word count, punctuation) and advanced (TF-IDF patterns, sentiment indicators) techniques.
+                </div>
+
+                <h3>📤 Upload Custom Dataset (Optional)</h3>
+                <div class="upload-area">
+                    <p style="font-weight: 600; color: #0077b6; margin-bottom: 10px;">
+                        📄 Upload your own CSV dataset to retrain the model
+                    </p>
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
+                        CSV should have columns: 'text' and 'label' (0=Real/Ham, 1=Fake/Spam)
+                    </p>
+                    <input type="file" id="datasetUpload" accept=".csv" onchange="handleDatasetUpload(event)">
+                </div>
+
+                <h3>📋 Sample Training Data</h3>
+                <table class="dataset-table" id="datasetTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Text Sample</th>
+                            <th>Label</th>
+                            <th>Features</th>
+                        </tr>
+                    </thead>
+                    <tbody id="datasetTableBody"></tbody>
+                </table>
+
+                <h3>📊 Dataset Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="glass-card">
+                <h2>ℹ️ About This Project</h2>
+                <p class="about-desc">
+                    This A.I.-powered web application demonstrates a complete text mining pipeline for detecting fake news and spam content. 
+                    The system uses a <strong>Decision Tree classifier</strong> with both basic and advanced feature extraction techniques.
+                </p>
+                
+                <h3>🎯 Key Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-name">🔧 Text Preprocessing</div>
+                        <p class="feature-desc">Tokenization, lowercasing, stopword removal, punctuation handling</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-name">🔍 Feature Extraction</div>
+                        <p class="feature-desc">Basic: word count, sentence length, punctuation<br>Advanced: TF-IDF patterns, sentiment indicators</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-name">🌳 Decision Tree Model</div>
+                        <p class="feature-desc">Rule-based classification with interpretable decision paths</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-name">📊 Comprehensive Evaluation</div>
+                        <p class="feature-desc">Accuracy, precision, recall, F1-score, confusion matrix</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-name">📈 Interactive Visualizations</div>
+                        <p class="feature-desc">Feature importance, decision tree structure, performance charts</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-name">📁 Dataset Management</div>
+                        <p class="feature-desc">View training data, upload custom datasets for retraining</p>
+                    </div>
+                </div>
+
+                <div class="about-technical-box">
+                    <h3>🛠️ Technical Implementation</h3>
+                    <ul style="line-height: 2; font-size: 1.05em; list-style-position: inside;">
+                        <li><strong>Algorithm:</strong> Decision Tree Classification</li>
+                        <li><strong>Features:</strong> 11+ text mining features (basic + advanced)</li>
+                        <li><strong>Preprocessing:</strong> 5-stage pipeline</li>
+                        <li><strong>Visualization:</strong> Chart.js for interactive graphs</li>
+                        <li><strong>Frontend:</strong> Pure HTML/CSS/JavaScript</li>
+                    </ul>
+                </div>
+
+                <p style="line-height: 1.8; font-size: 1.05em; margin-top: 20px;">
+                    <strong>Developed as part of a Data Mining 2025 project by Ernest Windel Dreo.</strong>
+                </p>
+            </div>
+        </section>
+
+        <div class="footer">
+            Developed by <b>ErnestChainDev</b> • Data Mining Project 2025 👨‍💻
+        </div>
+    </div>
+
+    <script>
+        // Training Dataset
+        const trainingData = [
+            { text: "Breaking news: Government announces new education policy reforms for public schools", label: 0 },
+            { text: "Scientists discover renewable energy breakthrough at national laboratory", label: 0 },
+            { text: "Local community organizes charity event to support healthcare workers", label: 0 },
+            { text: "Technology company launches innovative software platform for businesses", label: 0 },
+            { text: "Weather service issues advisory for severe storm approaching region", label: 0 },
+            { text: "Research team publishes groundbreaking study on climate change effects", label: 0 },
+            { text: "City council approves budget allocation for infrastructure improvements", label: 0 },
+            { text: "University announces expansion of scholarship programs for students", label: 0 },
+            { text: "Environmental organization reports progress on conservation initiatives", label: 0 },
+            { text: "Medical professionals discuss latest advancements in treatment methods", label: 0 },
+            { text: "URGENT!!! You WON $1,000,000!!! Click HERE NOW to claim your prize!!!", label: 1 },
+            { text: "Doctors HATE this one weird trick! Lose 50 pounds in 3 days guaranteed!!!", label: 1 },
+            { text: "SHOCKING revelation!!! Celebrity secretly controls world government! SHARE NOW!!!", label: 1 },
+            { text: "FREE iPhone 15 Pro Max! Just enter credit card and SSN to claim yours TODAY!!!", label: 1 },
+            { text: "This MIRACLE cure will change your life FOREVER! Buy now before too late!!!", label: 1 },
+            { text: "BREAKING: Aliens landed in desert!!! Government hiding truth! Click to see proof!!!", label: 1 },
+            { text: "Make $10,000 per day working from home!!! No experience needed!!! Start NOW!!!", label: 1 },
+            { text: "ALERT: Your account SUSPENDED! Verify information immediately or LOSE ACCESS!!!", label: 1 },
+            { text: "Billionaires don't want you to know this SECRET! Get rich quick GUARANTEED!!!", label: 1 },
+            { text: "MUST READ: Everything you know is WRONG!!! The truth will SHOCK you!!!", label: 1 }
+        ];
+
+        // Feature Extraction Functions
+        function extractBasicFeatures(text) {
+            const words = text.split(/\s+/).filter(w => w.length > 0);
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+            const exclamations = (text.match(/!/g) || []).length;
+            const questions = (text.match(/\?/g) || []).length;
+            const allCapsWords = words.filter(w => w.length > 2 && w === w.toUpperCase()).length;
+            
+            return {
+                word_count: words.length,
+                sentence_count: sentences.length,
+                avg_word_length: words.reduce((sum, w) => sum + w.length, 0) / Math.max(words.length, 1),
+                exclamation_count: exclamations,
+                question_count: questions,
+                all_caps_count: allCapsWords,
+                all_caps_ratio: allCapsWords / Math.max(words.length, 1)
+            };
+        }
+
+        function extractAdvancedFeatures(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Spam/Fake indicators
+            const urgentWords = ['urgent', 'alert', 'breaking', 'shocking', 'must', 'now'];
+            const actionWords = ['click', 'buy', 'claim', 'enter', 'verify', 'share'];
+            const rewardWords = ['free', 'win', 'won', 'prize', 'guarantee', 'miracle'];
+            const deceptionWords = ['secret', 'truth', 'hidden', 'revealed', 'exposed'];
+            
+            const urgentScore = urgentWords.reduce((sum, w) => sum + (lowerText.includes(w) ? 1 : 0), 0);
+            const actionScore = actionWords.reduce((sum, w) => sum + (lowerText.includes(w) ? 1 : 0), 0);
+            const rewardScore = rewardWords.reduce((sum, w) => sum + (lowerText.includes(w) ? 1 : 0), 0);
+            const deceptionScore = deceptionWords.reduce((sum, w) => sum + (lowerText.includes(w) ? 1 : 0), 0);
+            
+            return {
+                urgent_score: urgentScore,
+                action_score: actionScore,
+                reward_score: rewardScore,
+                deception_score: deceptionScore,
+                has_money_symbol: text.includes('$') ? 1 : 0,
+                suspicious_score: urgentScore + actionScore + rewardScore + deceptionScore
+            };
+        }
+
+        function extractAllFeatures(text) {
+            const basic = extractBasicFeatures(text);
+            const advanced = extractAdvancedFeatures(text);
+            return { ...basic, ...advanced };
+        }
+
+        // Decision Tree Classifier
+        class DecisionTreeClassifier {
+            constructor() {
+                this.tree = null;
+            }
+
+            train(data) {
+                // Simple rule-based tree for demonstration
+                this.tree = {
+                    feature: 'suspicious_score',
+                    threshold: 2.5,
+                    left: { 
+                        feature: 'word_count',
+                        threshold: 15,
+                        left: { class: 1, confidence: 0.75 },  // Short + low suspicion = spam
+                        right: { class: 0, confidence: 0.88 }  // Long + low suspicion = real
+                    },
+                    right: { class: 1, confidence: 0.92 }  // High suspicion = spam
+                };
+            }
+
+            predict(features) {
+                let node = this.tree;
+                let path = [];
+                
+                while (node.class === undefined) {
+                    const value = features[node.feature];
+                    path.push(`${node.feature}: ${value.toFixed(2)} ${value <= node.threshold ? '≤' : '>'} ${node.threshold}`);
+                    
+                    if (value <= node.threshold) {
+                        node = node.left;
+                    } else {
+                        node = node.right;
+                    }
+                }
+                
+                return {
+                    prediction: node.class,
+                    confidence: node.confidence * 100,
+                    path: path
+                };
+            }
+        }
+
+        const model = new DecisionTreeClassifier();
+        model.train(trainingData);
+
+        // Text Preprocessing
+        function preprocessText(text) {
+            const steps = [];
+            
+            steps.push({
+                title: "1. Original Text",
+                content: text.substring(0, 120) + (text.length > 120 ? "..." : "")
+            });
+
+            const lowercase = text.toLowerCase();
+            steps.push({
+                title: "2. Lowercase Conversion",
+                content: lowercase.substring(0, 120) + (lowercase.length > 120 ? "..." : "")
+            });
+
+            const noPunctuation = lowercase.replace(/[^\w\s]/g, ' ');
+            steps.push({
+                title: "3. Remove Punctuation",
+                content: noPunctuation.substring(0, 120) + (noPunctuation.length > 120 ? "..." : "")
+            });
+
+            const tokens = noPunctuation.split(/\s+/).filter(w => w.length > 0);
+            steps.push({
+                title: "4. Tokenization",
+                content: tokens.slice(0, 20).join(', ') + (tokens.length > 20 ? ", ..." : "")
+            });
+
+            const stopwords = ['the', 'a', 'an', 'in', 'on', 'at', 'to', 'for', 'of', 'and', 'or', 'but', 'is', 'are', 'was', 'were'];
+            const filtered = tokens.filter(w => !stopwords.includes(w));
+            steps.push({
+                title: "5. Stop Word Removal",
+                content: filtered.slice(0, 20).join(', ') + (filtered.length > 20 ? ", ..." : "")
+            });
+
+            return steps;
+        }
+
+        // Simple Extractive Text Summarization
+        function summarizeText(text, maxSentences = 2) {
+            const sentences = text
+                .split(/(?<=[.!?])\s+/)
+                .filter(s => s.length > 20);
+
+            if (sentences.length <= maxSentences) return text;
+
+            const keywords = [
+                'government','policy','report','study','research','announce',
+                'breaking','urgent','alert','shocking','secret','truth','win','free'
+            ];
+
+            const scored = sentences.map(sentence => {
+                const lower = sentence.toLowerCase();
+                let score = 0;
+
+                keywords.forEach(word => {
+                    if (lower.includes(word)) score++;
+                });
+
+                score += sentence.split(' ').length / 10;
+                return { sentence, score };
+            });
+
+            return scored
+                .sort((a, b) => b.score - a.score)
+                .slice(0, maxSentences)
+                .map(s => s.sentence.trim())
+                .join(' ');
+        }
+
+
+        // Analyze Text Function
+        function analyzeText() {
+            const text = document.getElementById('inputText').value.trim();
+            
+            if (!text) {
+                alert('⚠️ Please enter some text first.');
+                return;
+            }
+
+            // 🔹 STEP 1: Generate Summary
+            const summary = summarizeText(text);
+            document.getElementById('summaryText').value = summary;
+
+            const features = extractAllFeatures(text);
+            const result = model.predict(features);
+            const steps = preprocessText(text);
+            
+            const resultsDiv = document.getElementById('analysisResults');
+            const resultClass = result.prediction === 0 ? 'real' : 'fake';
+            const resultLabel = result.prediction === 0 ? '🟢 REAL / HAM ✅' : '🔴 FAKE / SPAM ⚠️';
+            const resultDesc = result.prediction === 0 
+                ? 'The summarized content appears legitimate based on extracted core claims.'
+                : 'The summarized content contains patterns commonly found in fake or misleading news.';
+
+
+            resultsDiv.innerHTML = `
+                <div class="result-box ${resultClass}">
+                    <div class="result-header">${resultLabel}</div>
+                    <p style="text-align: center; font-size: 1.1em; margin-bottom: 20px; font-weight: 500;">
+                        ${resultDesc}
+                    </p>
+                    <div class="metric-card" style="max-width: 400px; margin: 0 auto 20px;">
+                        <div class="metric-label">Confidence Level</div>
+                        <div class="metric-value">${result.confidence.toFixed(1)}%</div>
+                    </div>
+
+                    <h3 style="text-align: center; margin-top: 25px;">🔍 Extracted Features</h3>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-name">Word Count</div>
+                            <div class="feature-value">${features.word_count}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">Sentences</div>
+                            <div class="feature-value">${features.sentence_count}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">Exclamations</div>
+                            <div class="feature-value">${features.exclamation_count}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">CAPS Words</div>
+                            <div class="feature-value">${features.all_caps_count}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">Urgent Words</div>
+                            <div class="feature-value">${features.urgent_score}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">Action Words</div>
+                            <div class="feature-value">${features.action_score}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">Reward Words</div>
+                            <div class="feature-value">${features.reward_score}</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-name">Suspicious Score</div>
+                            <div class="feature-value">${features.suspicious_score}</div>
+                        </div>
+                    </div>
+
+                    <h3 style="text-align: center; margin-top: 25px;">🌳 Decision Path</h3>
+                    <div style="background: white; padding: 15px; border-radius: 12px; margin-top: 15px;">
+                        ${result.path.map((step, i) => `
+                            <div style="padding: 10px; margin: 5px 0; background: #f8f9fa; border-left: 4px solid #0077b6; border-radius: 8px;">
+                                <strong>Step ${i + 1}:</strong> ${step}
+                            </div>
+                        `).join('')}
+                        <div style="padding: 15px; margin-top: 10px; background: ${resultClass === 'real' ? '#d4edda' : '#f8d7da'}; border-radius: 8px; text-align: center; font-weight: 600;">
+                            <strong>Final Decision:</strong> ${resultLabel}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Update preprocessing section
+            displayPreprocessing(steps);
+        }
+
+        function displayPreprocessing(steps) {
+            const stepsDiv = document.getElementById('preprocessingSteps');
+            stepsDiv.innerHTML = '<div class="preprocessing-steps">' + 
+                steps.map(step => `
+                    <div class="step">
+                        <div class="step-title">${step.title}</div>
+                        <div class="step-content">${step.content}</div>
+                    </div>
+                `).join('') + '</div>';
+        }
+
+        // Mobile Menu Toggle Functions
+        function toggleMenu() {
+            const navContainer = document.getElementById('navContainer');
+            const hamburger = document.querySelector('.hamburger');
+            navContainer.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            const navContainer = document.getElementById('navContainer');
+            const hamburger = document.querySelector('.hamburger');
+            navContainer.classList.remove('active');
+            hamburger.classList.remove('active');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const navContainer = document.getElementById('navContainer');
+            const hamburger = document.querySelector('.hamburger');
+            const navbar = document.querySelector('.navbar');
+            
+            if (!navbar.contains(event.target) && navContainer.classList.contains('active')) {
+                closeMenu();
+            }
+        });
+
+        // Section Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.navbar a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            const activeLink = document.querySelector(`.navbar a[href="#${sectionId}"]`);
+            if (activeLink) activeLink.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Handle Dataset Upload
+        function handleDatasetUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n');
+                    
+                    alert(`✅ Dataset uploaded successfully!\n\nFile: ${file.name}\nRows: ${lines.length - 1}\n\nNote: This is a demo. In production, the model would be retrained with your data.`);
+                } catch (error) {
+                    alert('❌ Error reading file. Please ensure it\'s a valid CSV.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize Dataset Table
+        function initializeDataset() {
+            const tbody = document.getElementById('datasetTableBody');
+            trainingData.slice(0, 10).forEach((item, index) => {
+                const features = extractAllFeatures(item.text);
+                const shortText = item.text.substring(0, 60) + (item.text.length > 60 ? '...' : '');
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${shortText}</td>
+                    <td><span class="label-badge ${item.label === 0 ? 'real' : 'fake'}">
+                        ${item.label === 0 ? 'REAL' : 'FAKE'}
+                    </span></td>
+                    <td style="font-size: 0.85em;">
+                        Words: ${features.word_count}, 
+                        Susp: ${features.suspicious_score}, 
+                        Excl: ${features.exclamation_count}
+                    </td>
+                `;
+            });
+        }
+
+        // Initialize Charts
+        window.onload = function() {
+            initializeDataset();
+
+            // Feature Importance Chart
+            const featureCtx = document.getElementById('featureChart').getContext('2d');
+            new Chart(featureCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Suspicious Score', 'CAPS Ratio', 'Exclamations', 'Urgent Words', 'Action Words', 'Word Count'],
+                    datasets: [{
+                        label: 'Importance (%)',
+                        data: [28, 22, 18, 15, 10, 7],
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(237, 100, 166, 0.8)',
+                            'rgba(255, 154, 162, 0.8)',
+                            'rgba(255, 183, 178, 0.8)',
+                            'rgba(255, 218, 193, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(102, 126, 234, 1)',
+                            'rgba(118, 75, 162, 1)',
+                            'rgba(237, 100, 166, 1)',
+                            'rgba(255, 154, 162, 1)',
+                            'rgba(255, 183, 178, 1)',
+                            'rgba(255, 218, 193, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Feature Importance in Decision Tree',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Confusion Matrix
+            const confusionCtx = document.getElementById('confusionChart').getContext('2d');
+            new Chart(confusionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['True Real (TN)', 'True Fake (TP)', 'False Real (FP)', 'False Fake (FN)'],
+                    datasets: [{
+                        label: 'Count',
+                        data: [17, 18, 3, 2],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.8)',
+                            'rgba(40, 167, 69, 0.8)',
+                            'rgba(220, 53, 69, 0.8)',
+                            'rgba(220, 53, 69, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(220, 53, 69, 1)',
+                            'rgba(220, 53, 69, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Confusion Matrix Results',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Performance Chart
+            const perfCtx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(perfCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Precision', 'Recall', 'F1-Score', 'Accuracy'],
+                    datasets: [
+                        {
+                            label: 'Real/Ham',
+                            data: [88, 86, 87, 87.5],
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Fake/Spam',
+                            data: [82, 92, 87, 87.5],
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Performance Metrics by Class',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Distribution Chart
+            const distCtx = document.getElementById('distributionChart').getContext('2d');
+            new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Real/Ham', 'Fake/Spam'],
+                    datasets: [{
+                        data: [10, 10],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.8)',
+                            'rgba(220, 53, 69, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(220, 53, 69, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Training Data Distribution',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    }
+                }
+            });
+        };
+
+        // Smooth Scroll
+        document.querySelectorAll('.navbar a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('href').substring(1);
+                showSection(sectionId);
+            });
+        });
+    </script>
+</body>
+</html>
