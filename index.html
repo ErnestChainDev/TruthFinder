@@ -541,6 +541,66 @@
             background: rgba(240, 248, 255, 0.9);
         }
 
+        @media (max-width: 768px) {
+          .dataset-table,
+          .dataset-table thead,
+          .dataset-table tbody,
+          .dataset-table th,
+          .dataset-table td,
+          .dataset-table tr {
+            display: block;
+            width: 100%;
+          }
+        
+          .dataset-table thead {
+            display: none;
+          }
+        
+          .dataset-table tbody tr {
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            padding: 0.75rem 0;
+          }
+        
+          .dataset-table td {
+            text-align: right;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            position: relative;
+            font-size: 0.9rem;
+          }
+        
+          .dataset-table td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #667eea;
+            text-align: left;
+          }
+        
+          .dataset-table td:first-child {
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: left;
+            padding-top: 14px;
+          }
+        }
+        
+        /* ===============================
+           Extra Small Screens
+           =============================== */
+        @media (max-width: 480px) {
+          .dataset-table td {
+            font-size: 0.85rem;
+          }
+        }
+
         .label-badge {
             padding: 6px 14px;
             border-radius: 15px;
